@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 
+import type { LocalDate } from '@/domain/time/local-date';
 import type { CatalogExercise } from '@/domain/training/exercise';
 import {
   estimateOneRepMax,
@@ -143,12 +144,12 @@ function ExerciseDetail({ exercise }: { exercise: CatalogExercise }) {
   );
 }
 
-function RecordTile({ label, value, date }: { label: string; value: string; date: string }) {
+function RecordTile({ label, value, date }: { label: string; value: string; date: LocalDate }) {
   return (
     <li className="flex flex-col rounded-lg border border-slate-200 bg-white p-3">
       <span className="text-xs text-slate-500">{label}</span>
       <span className="text-lg font-semibold tabular-nums">{value}</span>
-      <span className="text-xs text-slate-400">{date}</span>
+      <span className="text-xs text-slate-400">{formatLocalDate(date)}</span>
     </li>
   );
 }

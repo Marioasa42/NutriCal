@@ -11,6 +11,11 @@ import { CreateFoodPage } from '@/features/food-search/CreateFoodPage';
 import { EditFoodPage } from '@/features/food-search/EditFoodPage';
 import { SearchPage } from '@/features/food-search/SearchPage';
 import { GoalsPage } from '@/features/goals/GoalsPage';
+import { ExerciseCatalogPage } from '@/features/gym/ExerciseCatalogPage';
+import { ExerciseDetailPage } from '@/features/gym/ExerciseDetailPage';
+import { GymPage } from '@/features/gym/GymPage';
+import { TrainingTargetsPage } from '@/features/gym/TrainingTargetsPage';
+import { WorkoutPage } from '@/features/gym/WorkoutPage';
 import { SettingsPage } from '@/features/profile/SettingsPage';
 
 /**
@@ -46,6 +51,13 @@ export const router = createBrowserRouter([
       { path: 'dia/:date/registro/:entryId', Component: EditEntryPage },
       { path: 'ajustes', Component: SettingsPage },
       { path: 'ajustes/objetivos', Component: GoalsPage },
+      // Gimnasio (D-061). Las sesiones se direccionan por su identificador,
+      // no por fecha: un mismo día puede tener dos (mañana y tarde).
+      { path: 'gimnasio', Component: GymPage },
+      { path: 'gimnasio/entreno/:workoutId', Component: WorkoutPage },
+      { path: 'gimnasio/ejercicios', Component: ExerciseCatalogPage },
+      { path: 'gimnasio/ejercicios/:exerciseId', Component: ExerciseDetailPage },
+      { path: 'gimnasio/objetivos', Component: TrainingTargetsPage },
       { path: '*', Component: NotFoundPage },
     ],
   },

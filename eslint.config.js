@@ -61,9 +61,10 @@ export default tseslint.config(
   },
 
   // Los archivos de configuración en JavaScript no están en ningún tsconfig,
-  // así que no pueden pasar por las reglas con información de tipos.
+  // así que no pueden pasar por las reglas con información de tipos. Lo mismo
+  // vale para los scripts de mantenimiento de `scripts/`, que corren en Node.
   {
-    files: ['**/*.js'],
+    files: ['**/*.js', 'scripts/**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },

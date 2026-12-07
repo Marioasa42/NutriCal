@@ -1,1 +1,24 @@
 @import 'tailwindcss';
+
+/*
+ * Las fotos de un ejercicio (posición inicial y final) se alternan con un
+ * fundido para que se lean como un GIF (D-064). Con movimiento reducido no
+ * se anima: se ven las dos fotos una al lado de la otra.
+ */
+@keyframes exercise-frame-swap {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.exercise-frame-swap {
+  animation: exercise-frame-swap 2.4s ease-in-out infinite;
+}

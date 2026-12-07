@@ -5,3 +5,6 @@ package-lock.json
 
 # Los documentos se escriben a mano y Prettier no debe reordenarlos.
 *.md
+
+# Generado por scripts/build-exercise-catalog.mjs: una sola línea a propósito.
+src/data/exercise-catalog.json

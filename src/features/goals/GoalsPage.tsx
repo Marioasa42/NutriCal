@@ -7,6 +7,7 @@ import { newGoalsId } from '@/domain/identity/ids';
 import { now, today, type LocalDate } from '@/domain/time/local-date';
 import { grams, kilocalories } from '@/domain/units/units';
 import { parseGoalsForm, type GoalsFormFields } from '@/features/goals/goals-form';
+import { PersonalPlanPanel } from '@/features/goals/PersonalPlanPanel';
 import { useGoalsQuery, useSaveGoals } from '@/features/goals/queries';
 import { useProfile, useTimeZone } from '@/features/profile/profile-context';
 
@@ -52,7 +53,19 @@ export function GoalsPage() {
           No se han podido leer tus objetivos. Vuelve a intentarlo.
         </p>
       ) : (
-        <GoalsForm date={date} current={query.data} />
+        <>
+          <PersonalPlanPanel date={date} current={query.data} />
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">Ajuste manual</h2>
+            <p className="text-sm text-slate-500">
+              Cualquier cifra se puede retocar a mano, se haya calculado o no.
+            </p>
+          </div>
+          {/* La `key` vuelve a montar el formulario cuando cambia la versión
+              vigente: si el panel de arriba guarda una versión nueva, los
+              campos tienen que enseñarla, no lo que se escribió antes. */}
+          <GoalsForm key={query.data?.id ?? 'none'} date={date} current={query.data} />
+        </>
       )}
     </div>
   );

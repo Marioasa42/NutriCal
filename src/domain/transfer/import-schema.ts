@@ -288,7 +288,12 @@ const exerciseEntrySchema = z.object({
 
 const goalOriginSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('manual') }),
-  z.object({ kind: z.literal('suggested'), formula: z.literal('mifflin-st-jeor') }),
+  z.object({
+    kind: z.literal('suggested'),
+    formula: z.literal('mifflin-st-jeor'),
+    bodyGoal: z.enum(['loseFat', 'maintain', 'buildMuscle', 'gainWeight']).optional(),
+    proteinPerKg: z.number().positive().optional(),
+  }),
 ]);
 
 const dailyGoalsSchema = z.object({

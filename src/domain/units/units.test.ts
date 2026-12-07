@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { InvariantError } from '@/shared/lib/invariant';
 import {
+  gramsToKilograms,
   gramsToMilligrams,
+  gramsToPounds,
   grams,
+  kilogramsToGrams,
   kilocalories,
   kilocaloriesToKilojoules,
   kilojoulesToKilocalories,
@@ -14,6 +17,7 @@ import {
   milligramsToGrams,
   milligramsToMicrograms,
   minutes,
+  poundsToGrams,
   scale,
   sum,
 } from '@/domain/units/units';
@@ -94,5 +98,23 @@ describe('escalado y suma', () => {
 
   it('la suma de una lista vacía es el cero que se le pase', () => {
     expect(sum([], grams(0))).toBe(0);
+  });
+});
+
+describe('cargas del gimnasio: kilos y libras', () => {
+  it('los kilos se guardan como gramos y vuelven sin pérdida', () => {
+    expect(kilogramsToGrams(102.5)).toBe(102_500);
+    expect(gramsToKilograms(kilogramsToGrams(102.5))).toBe(102.5);
+  });
+
+  it('una libra son 453,59237 g exactos', () => {
+    expect(poundsToGrams(1)).toBe(453.59237);
+    expect(gramsToPounds(poundsToGrams(225))).toBeCloseTo(225, 10);
+    // 100 kg ≈ 220,46 lb
+    expect(gramsToPounds(kilogramsToGrams(100))).toBeCloseTo(220.462, 3);
+  });
+
+  it('una carga negativa no compila en tiempo de ejecución tampoco', () => {
+    expect(() => kilogramsToGrams(-5)).toThrow(InvariantError);
   });
 });

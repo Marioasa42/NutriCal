@@ -5,11 +5,13 @@ import type { ExerciseEntry } from '@/domain/diary/exercise-entry';
 import type { MealEntry } from '@/domain/diary/meal-entry';
 import type { DailyGoals } from '@/domain/goals/goals';
 import type { Profile } from '@/domain/profile/profile';
+import type { Workout } from '@/domain/training/workout';
 
 export type StoredMealEntry = Stored<MealEntry>;
 export type StoredExerciseEntry = Stored<ExerciseEntry>;
 export type StoredGoals = Stored<DailyGoals>;
 export type StoredProfile = Stored<Profile>;
+export type StoredWorkout = Stored<Workout>;
 
 /**
  * Base de datos local sobre IndexedDB.
@@ -30,6 +32,7 @@ export class NutriCalDatabase extends Dexie {
   declare exerciseEntries: EntityTable<StoredExerciseEntry, 'id'>;
   declare goals: EntityTable<StoredGoals, 'id'>;
   declare profile: EntityTable<StoredProfile, 'id'>;
+  declare workouts: EntityTable<StoredWorkout, 'id'>;
 
   constructor(name = 'nutrical') {
     super(name);
@@ -67,6 +70,19 @@ export class NutriCalDatabase extends Dexie {
     this.version(2).stores({
       foods:
         'id, isDeleted, [isDeleted+source.barcode], [isDeleted+source.fdcId], [isDeleted+searchText], updatedAt',
+    });
+
+    /**
+     * Versión 3: la tabla de sesiones de gimnasio (D-061).
+     *
+     * Una tabla nueva, sin migración de datos: Dexie la crea vacía. Las
+     * series viajan DENTRO de cada sesión, así que no hay tabla de series ni
+     * índice por ejercicio; el historial de un ejercicio se calcula leyendo
+     * las sesiones, que para el volumen de una persona son pocos cientos de
+     * documentos al año.
+     */
+    this.version(3).stores({
+      workouts: 'id, isDeleted, [isDeleted+date], updatedAt',
     });
   }
 }

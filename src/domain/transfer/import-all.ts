@@ -5,6 +5,7 @@ import {
   type StoredGoals,
   type StoredMealEntry,
   type StoredProfile,
+  type StoredWorkout,
 } from '@/data/db';
 import { toStored, toStoredFood, type Stored, type StoredFood } from '@/data/stored';
 import type { Persisted } from '@/domain/persistence/persisted';
@@ -113,6 +114,7 @@ export function createImporter(database: NutriCalDatabase) {
         data.exerciseEntries.map(toStored),
         write,
       ),
+      mergeRows<StoredWorkout>(database.workouts, data.workouts.map(toStored), write),
     ]);
 
     return summaries.reduce(combineSummaries, EMPTY_SUMMARY);
@@ -134,6 +136,7 @@ export function createImporter(database: NutriCalDatabase) {
           database.foods,
           database.mealEntries,
           database.exerciseEntries,
+          database.workouts,
         ],
         () => mergeAll(envelope, true),
       );

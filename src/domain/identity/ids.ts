@@ -19,9 +19,23 @@ export type MealEntryId = Brand<string, 'MealEntryId'>;
 export type ExerciseEntryId = Brand<string, 'ExerciseEntryId'>;
 export type GoalsId = Brand<string, 'GoalsId'>;
 export type ProfileId = Brand<string, 'ProfileId'>;
+/** Una sesión de gimnasio (D-061). */
+export type WorkoutId = Brand<string, 'WorkoutId'>;
+/** Un ejercicio hecho dentro de una sesión: el mismo ejercicio puede aparecer dos veces. */
+export type PerformedExerciseId = Brand<string, 'PerformedExerciseId'>;
+export type WorkoutSetId = Brand<string, 'WorkoutSetId'>;
 
 /** Cualquier identificador del dominio. */
-export type EntityId = FoodId | ServingId | MealEntryId | ExerciseEntryId | GoalsId | ProfileId;
+export type EntityId =
+  | FoodId
+  | ServingId
+  | MealEntryId
+  | ExerciseEntryId
+  | GoalsId
+  | ProfileId
+  | WorkoutId
+  | PerformedExerciseId
+  | WorkoutSetId;
 
 /**
  * Generadores de identificadores. Hay uno por entidad en lugar de un genérico
@@ -37,3 +51,6 @@ export const newMealEntryId = (): MealEntryId => uuid() as MealEntryId;
 export const newExerciseEntryId = (): ExerciseEntryId => uuid() as ExerciseEntryId;
 export const newGoalsId = (): GoalsId => uuid() as GoalsId;
 export const newProfileId = (): ProfileId => uuid() as ProfileId;
+export const newWorkoutId = (): WorkoutId => uuid() as WorkoutId;
+export const newPerformedExerciseId = (): PerformedExerciseId => uuid() as PerformedExerciseId;
+export const newWorkoutSetId = (): WorkoutSetId => uuid() as WorkoutSetId;

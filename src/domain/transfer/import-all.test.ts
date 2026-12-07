@@ -50,6 +50,7 @@ describe('createImporter', () => {
         foods: [makeFood()],
         mealEntries: [makeMealEntry()],
         exerciseEntries: [makeExerciseEntry()],
+        workouts: [],
       }),
     );
 
@@ -78,6 +79,7 @@ describe('createImporter', () => {
         foods: [newer],
         mealEntries: [],
         exerciseEntries: [],
+        workouts: [],
       }),
     );
 
@@ -106,6 +108,7 @@ describe('createImporter', () => {
         foods: [olderFromFile],
         mealEntries: [],
         exerciseEntries: [],
+        workouts: [],
       }),
     );
 
@@ -121,6 +124,7 @@ describe('createImporter', () => {
       foods: [makeFood()],
       mealEntries: [],
       exerciseEntries: [],
+      workouts: [],
     });
 
     await importer.importAll(envelope);
@@ -138,6 +142,7 @@ describe('createImporter', () => {
         foods: [makeFood()],
         mealEntries: [],
         exerciseEntries: [],
+        workouts: [],
       }),
     );
 
@@ -158,6 +163,7 @@ describe('createImporter', () => {
           foods: [makeFood()],
           mealEntries: [makeMealEntry()],
           exerciseEntries: [makeExerciseEntry()],
+          workouts: [],
         }),
       ),
     ).rejects.toThrow(failure);

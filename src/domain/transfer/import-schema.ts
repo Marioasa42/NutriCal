@@ -6,12 +6,18 @@ import type {
   FoodId,
   GoalsId,
   MealEntryId,
+  PerformedExerciseId,
   ProfileId,
   ServingId,
+  WorkoutId,
+  WorkoutSetId,
 } from '@/domain/identity/ids';
 import { OPTIONAL_MACRO_KEYS, REQUIRED_MACRO_KEYS } from '@/domain/nutrition/macros';
 import { MICRONUTRIENT_IDS, unitOf } from '@/domain/nutrition/micronutrients';
 import { instant, localDate } from '@/domain/time/local-date';
+import { EQUIPMENT, exerciseId, MUSCLE_GROUPS } from '@/domain/training/exercise';
+import { assertValidTargets, type TrainingTargets } from '@/domain/training/targets';
+import { assertValidRepRange, assertValidSet, type RepRange } from '@/domain/training/workout';
 import {
   EXPORT_SCHEMA_VERSION,
   type ExportEnvelope,
@@ -108,6 +114,18 @@ const asProfileId = (value: string): ProfileId => {
   assertUuid(value, 'ProfileId');
   return value as ProfileId;
 };
+const asWorkoutId = (value: string): WorkoutId => {
+  assertUuid(value, 'WorkoutId');
+  return value as WorkoutId;
+};
+const asPerformedExerciseId = (value: string): PerformedExerciseId => {
+  assertUuid(value, 'PerformedExerciseId');
+  return value as PerformedExerciseId;
+};
+const asWorkoutSetId = (value: string): WorkoutSetId => {
+  assertUuid(value, 'WorkoutSetId');
+  return value as WorkoutSetId;
+};
 
 const foodIdSchema = z.string().transform(fromConstructor(asFoodId));
 const servingIdSchema = z.string().transform(fromConstructor(asServingId));
@@ -115,6 +133,10 @@ const mealEntryIdSchema = z.string().transform(fromConstructor(asMealEntryId));
 const exerciseEntryIdSchema = z.string().transform(fromConstructor(asExerciseEntryId));
 const goalsIdSchema = z.string().transform(fromConstructor(asGoalsId));
 const profileIdSchema = z.string().transform(fromConstructor(asProfileId));
+const workoutIdSchema = z.string().transform(fromConstructor(asWorkoutId));
+const performedExerciseIdSchema = z.string().transform(fromConstructor(asPerformedExerciseId));
+const workoutSetIdSchema = z.string().transform(fromConstructor(asWorkoutSetId));
+const exerciseIdSchema = z.string().transform(fromConstructor(exerciseId));
 
 const macroKeySchema = z.enum([...REQUIRED_MACRO_KEYS, ...OPTIONAL_MACRO_KEYS]);
 
@@ -325,6 +347,81 @@ const displayPreferencesSchema = z.object({
   firstDayOfWeek: z.enum(['monday', 'sunday']),
 });
 
+const trainingTargetsSchema = z
+  .object({
+    weeklySetsMin: z.number(),
+    weeklySetsMax: z.number(),
+    weeklyFrequencyMin: z.number(),
+    restSeconds: z.number(),
+  })
+  .transform(
+    fromConstructor((targets: TrainingTargets) => {
+      assertValidTargets(targets);
+      return targets;
+    }),
+  );
+
+/*
+ * Sesiones de gimnasio (D-061). Las series y el rango de repeticiones pasan
+ * por las mismas comprobaciones que usa el dominio al crearlas
+ * (`assertValidSet`, `assertValidRepRange`), igual que las magnitudes pasan
+ * por sus constructores.
+ */
+const muscleGroupSchema = z.enum(MUSCLE_GROUPS);
+
+const workoutSetSchema = z
+  .object({
+    id: workoutSetIdSchema,
+    kind: z.enum(['warmup', 'working']),
+    load: gramsSchema,
+    reps: z.number(),
+    rir: z.number().optional(),
+    completedAt: instantSchema,
+  })
+  .superRefine((set, ctx) => {
+    try {
+      assertValidSet(set);
+    } catch (error) {
+      ctx.addIssue({
+        code: 'custom',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  });
+
+const repRangeSchema = z.object({ min: z.number(), max: z.number() }).transform(
+  fromConstructor((range: RepRange) => {
+    assertValidRepRange(range);
+    return range;
+  }),
+);
+
+const performedExerciseSchema = z.object({
+  id: performedExerciseIdSchema,
+  exercise: z.object({
+    id: exerciseIdSchema,
+    name: z.string(),
+    primaryMuscles: z.array(muscleGroupSchema),
+    secondaryMuscles: z.array(muscleGroupSchema),
+    equipment: z.enum(EQUIPMENT),
+    mechanic: z.enum(['compound', 'isolation']).optional(),
+  }),
+  repRange: repRangeSchema,
+  sets: z.array(workoutSetSchema),
+  note: z.string().optional(),
+});
+
+const workoutSchema = z.object({
+  id: workoutIdSchema,
+  createdAt: instantSchema,
+  updatedAt: instantSchema,
+  deletedAt: instantSchema.optional(),
+  date: localDateSchema,
+  title: z.string().optional(),
+  exercises: z.array(performedExerciseSchema),
+  note: z.string().optional(),
+});
+
 const profileSchema = z.object({
   id: profileIdSchema,
   createdAt: instantSchema,
@@ -336,6 +433,7 @@ const profileSchema = z.object({
   display: displayPreferencesSchema,
   body: bodyMetricsSchema.optional(),
   disclaimerAcceptedAt: instantSchema.optional(),
+  training: trainingTargetsSchema.optional(),
 });
 
 const exportPayloadSchema = z.object({
@@ -344,6 +442,7 @@ const exportPayloadSchema = z.object({
   foods: z.array(foodSchema),
   mealEntries: z.array(mealEntrySchema),
   exerciseEntries: z.array(exerciseEntrySchema),
+  workouts: z.array(workoutSchema),
 });
 
 /**
@@ -359,12 +458,19 @@ const envelopeShellSchema = z.object({
 });
 
 /**
- * Un migrador lleva `data` de su versión a la siguiente. Hoy solo existe la
- * versión 1 de `EXPORT_SCHEMA_VERSION` (D-007) y no hace falta ningún
- * migrador: el mapa está vacío a propósito, listo para crecer con una entrada
- * `1: (data) => ...` el día que exista una versión 2.
+ * Un migrador lleva `data` de su versión a la siguiente (D-007).
+ *
+ * 1 → 2: los archivos anteriores al gimnasio no traen `workouts`; se añade
+ * vacío. Si `data` no es ni un objeto, se deja tal cual y el esquema completo
+ * lo rechazará con su mensaje de siempre: migrar no es validar.
  */
-const MIGRATIONS: ReadonlyMap<number, (data: unknown) => unknown> = new Map();
+const MIGRATIONS: ReadonlyMap<number, (data: unknown) => unknown> = new Map([
+  [
+    1,
+    (data: unknown) =>
+      typeof data === 'object' && data !== null ? { ...data, workouts: [] } : data,
+  ],
+]);
 
 function summarizeZodError(error: z.ZodError): string {
   return error.issues

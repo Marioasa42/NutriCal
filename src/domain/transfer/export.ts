@@ -3,6 +3,7 @@ import type { MealEntry } from '@/domain/diary/meal-entry';
 import type { Food } from '@/domain/food/food';
 import type { DailyGoals } from '@/domain/goals/goals';
 import type { Profile } from '@/domain/profile/profile';
+import type { Workout } from '@/domain/training/workout';
 import type { Instant } from '@/domain/time/local-date';
 
 /**
@@ -13,8 +14,14 @@ import type { Instant } from '@/domain/time/local-date';
  * añadir un índice. Esta describe un contrato con el exterior: un archivo que
  * alguien guardó hace un año y quiere volver a importar. Atarlas obligaría a
  * romper la compatibilidad de los archivos cada vez que se toca un índice.
+ *
+ * Versión 2: añade `workouts`, las sesiones de gimnasio (D-061). Un archivo
+ * de la versión 1 se migra añadiendo una lista vacía (`import-schema.ts`).
+ * Se sube la versión, en vez de tratar el campo como opcional, para que una
+ * aplicación antigua rechace con un mensaje claro un archivo que trae
+ * entrenos, en lugar de importarlo y perderlos en silencio.
  */
-export const EXPORT_SCHEMA_VERSION = 1;
+export const EXPORT_SCHEMA_VERSION = 2;
 
 /**
  * Los datos exportados. Incluye las entidades con lápida a propósito: si no se
@@ -26,6 +33,7 @@ export interface ExportPayload {
   readonly foods: readonly Food[];
   readonly mealEntries: readonly MealEntry[];
   readonly exerciseEntries: readonly ExerciseEntry[];
+  readonly workouts: readonly Workout[];
 }
 
 /**

@@ -20,11 +20,19 @@ export const goalsKeys = {
 
 const LOCAL = { networkMode: 'always' } as const;
 
-/** Los objetivos vigentes en una fecha. `undefined` si todavía no se ha fijado ninguno. */
+/**
+ * Los objetivos vigentes en una fecha. `undefined` si todavía no se ha fijado ninguno.
+ *
+ * TanStack Query no admite `undefined` como dato de una consulta (lo trata
+ * como error), así que en caché se guarda `null` y `select` lo traduce de
+ * vuelta a `undefined` para quien la usa. Sin esto, un perfil recién creado
+ * no podía abrir la pantalla de objetivos para fijar los primeros.
+ */
 export function useGoalsQuery(date: LocalDate) {
   return useQuery({
     queryKey: goalsKeys.effectiveOn(date),
-    queryFn: () => goalsRepository.effectiveOn(date),
+    queryFn: async () => (await goalsRepository.effectiveOn(date)) ?? null,
+    select: (goals) => goals ?? undefined,
     ...LOCAL,
   });
 }

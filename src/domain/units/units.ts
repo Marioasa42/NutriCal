@@ -79,6 +79,21 @@ export const microgramsToMilligrams = (value: Micrograms): Milligrams => milligr
 export const milligramsToMicrograms = (value: Milligrams): Micrograms => micrograms(value * 1000);
 export const microgramsToGrams = (value: Micrograms): Grams => grams(value / 1_000_000);
 
+/**
+ * Cargas del gimnasio. La regla de unidades canónicas vale también aquí: una
+ * barra de 100 kg se guarda como 100 000 g. Los kilos y las libras son cosa de
+ * la capa de presentación, igual que los kilojulios (D-061).
+ */
+export const GRAMS_PER_KILOGRAM = 1000;
+
+/** Gramos por libra avoirdupois, definición exacta del acuerdo internacional de 1959. */
+export const GRAMS_PER_POUND = 453.59237;
+
+export const kilogramsToGrams = (value: number): Grams => grams(value * GRAMS_PER_KILOGRAM);
+export const gramsToKilograms = (value: Grams): number => value / GRAMS_PER_KILOGRAM;
+export const poundsToGrams = (value: number): Grams => grams(value * GRAMS_PER_POUND);
+export const gramsToPounds = (value: Grams): number => value / GRAMS_PER_POUND;
+
 /** Kilojulios por kilocaloría. Factor oficial usado en el etiquetado europeo. */
 export const KILOJOULES_PER_KILOCALORIE = 4.184;
 

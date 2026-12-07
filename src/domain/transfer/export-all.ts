@@ -2,6 +2,7 @@ import { db, type NutriCalDatabase } from '@/data/db';
 import { createDiaryRepository } from '@/data/repositories/diary';
 import { createFoodRepository } from '@/data/repositories/foods';
 import { createGoalsRepository, createProfileRepository } from '@/data/repositories/settings';
+import { createWorkoutRepository } from '@/data/repositories/workouts';
 import {
   EXPORT_SCHEMA_VERSION,
   type ExportEnvelope,
@@ -26,18 +27,19 @@ export function createExporter(database: NutriCalDatabase) {
   const diary = createDiaryRepository(database);
   const goals = createGoalsRepository(database);
   const profile = createProfileRepository(database);
+  const workouts = createWorkoutRepository(database);
 
   return {
     async exportAll(clock: () => Instant = now): Promise<ExportEnvelope> {
-      const [profileData, goalVersions, allFoods, mealEntries, exerciseEntries] = await Promise.all(
-        [
+      const [profileData, goalVersions, allFoods, mealEntries, exerciseEntries, allWorkouts] =
+        await Promise.all([
           profile.currentIncludingDeleted(),
           goals.allVersionsIncludingDeleted(),
           foods.allIncludingDeleted(),
           diary.allMealsIncludingDeleted(),
           diary.allExerciseIncludingDeleted(),
-        ],
-      );
+          workouts.allIncludingDeleted(),
+        ]);
 
       // `ProfileProvider` no deja arrancar la aplicación sin perfil (crea uno
       // la primera vez): o hay perfil o hay un error, nunca "todavía no". Si
@@ -52,6 +54,7 @@ export function createExporter(database: NutriCalDatabase) {
         foods: allFoods,
         mealEntries,
         exerciseEntries,
+        workouts: allWorkouts,
       };
 
       return {

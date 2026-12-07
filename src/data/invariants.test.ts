@@ -4,8 +4,10 @@ import { NutriCalDatabase } from '@/data/db';
 import { createDiaryRepository } from '@/data/repositories/diary';
 import { createFoodRepository } from '@/data/repositories/foods';
 import { createGoalsRepository, createProfileRepository } from '@/data/repositories/settings';
+import { createWorkoutRepository } from '@/data/repositories/workouts';
 import { ALIVE, DELETED, type DeletedFlag } from '@/data/stored';
 import type { Instant } from '@/domain/time/local-date';
+import { aSet, aWorkout, BENCH, performed } from '@/domain/training/training-test-helpers';
 import {
   anInstant,
   makeExerciseEntry,
@@ -43,6 +45,7 @@ describe('coherencia entre isDeleted y deletedAt', () => {
   let diary: ReturnType<typeof createDiaryRepository>;
   let goals: ReturnType<typeof createGoalsRepository>;
   let profiles: ReturnType<typeof createProfileRepository>;
+  let workouts: ReturnType<typeof createWorkoutRepository>;
 
   beforeEach(async () => {
     database = new NutriCalDatabase(`test-${crypto.randomUUID()}`);
@@ -51,6 +54,7 @@ describe('coherencia entre isDeleted y deletedAt', () => {
     diary = createDiaryRepository(database);
     goals = createGoalsRepository(database);
     profiles = createProfileRepository(database);
+    workouts = createWorkoutRepository(database);
   });
 
   afterEach(async () => {
@@ -59,14 +63,16 @@ describe('coherencia entre isDeleted y deletedAt', () => {
 
   /** Todas las filas de todas las tablas, sin desenvolver. */
   async function allRows(): Promise<readonly Tombstoned[]> {
-    const [foodRows, mealRows, exerciseRows, goalRows, profileRows] = await Promise.all([
-      database.foods.toArray(),
-      database.mealEntries.toArray(),
-      database.exerciseEntries.toArray(),
-      database.goals.toArray(),
-      database.profile.toArray(),
-    ]);
-    return [...foodRows, ...mealRows, ...exerciseRows, ...goalRows, ...profileRows];
+    const [foodRows, mealRows, exerciseRows, goalRows, profileRows, workoutRows] =
+      await Promise.all([
+        database.foods.toArray(),
+        database.mealEntries.toArray(),
+        database.exerciseEntries.toArray(),
+        database.goals.toArray(),
+        database.profile.toArray(),
+        database.workouts.toArray(),
+      ]);
+    return [...foodRows, ...mealRows, ...exerciseRows, ...goalRows, ...profileRows, ...workoutRows];
   }
 
   it('se cumple al guardar por todos los caminos de escritura', async () => {
@@ -77,9 +83,10 @@ describe('coherencia entre isDeleted y deletedAt', () => {
     await diary.saveExercise(makeExerciseEntry());
     await goals.save(makeGoals());
     await profiles.save(makeProfile());
+    await workouts.save(aWorkout('2026-09-12', [performed(BENCH, [aSet(100, 8)])]));
 
     const rows = await allRows();
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(10);
     expectConsistent(rows, 'guardado');
     expect(rows.every((row) => row.isDeleted === ALIVE)).toBe(true);
   });
@@ -89,7 +96,9 @@ describe('coherencia entre isDeleted y deletedAt', () => {
     const meal = makeMealEntry();
     const exercise = makeExerciseEntry();
     const goal = makeGoals();
+    const workout = aWorkout('2026-09-12', [performed(BENCH, [aSet(100, 8)])]);
     await foods.save(food);
+    await workouts.save(workout);
     await diary.saveMeal(meal);
     await diary.saveExercise(exercise);
     await goals.save(goal);
@@ -99,9 +108,10 @@ describe('coherencia entre isDeleted y deletedAt', () => {
     await diary.removeMeal(meal.id, at);
     await diary.removeExercise(exercise.id, at);
     await goals.remove(goal.id, at);
+    await workouts.remove(workout.id, at);
 
     const rows = await allRows();
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     expectConsistent(rows, 'borrado');
     expect(rows.every((row) => row.isDeleted === DELETED)).toBe(true);
   });

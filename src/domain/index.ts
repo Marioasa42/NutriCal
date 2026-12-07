@@ -16,6 +16,7 @@ export * from '@/domain/diary/totals';
 export * from '@/domain/food/complete-draft';
 export * from '@/domain/food/draft';
 export * from '@/domain/food/food';
+export * from '@/domain/goals/energy-plan';
 export * from '@/domain/goals/goals';
 export * from '@/domain/identity/ids';
 export * from '@/domain/nutrition/build-micronutrients';

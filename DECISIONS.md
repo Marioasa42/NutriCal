@@ -2341,3 +2341,150 @@ nueva y la anterior pasa a estado `sustituida por D-XXX`.
   ningún cambio: la fase 3 ya trata `foods` como una tabla genérica sin
   mirar `source.kind`, y `foodSourceSchema` ya validaba la rama `custom`
   desde que se escribió.
+
+## D-060 Objetivos personales calculados por peso y meta, siempre editables
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada
+- **Contexto**: los objetivos diarios solo se podían teclear a mano. Hacía
+  falta una forma de partir de algo razonable según el peso y la meta
+  (perder grasa, mantener, ganar músculo, subir de peso) y de fijar la
+  proteína por kilo.
+- **Decisión**: `domain/goals/energy-plan.ts` calcula el metabolismo basal
+  con Mifflin-St Jeor, lo multiplica por un factor de actividad y aplica el
+  ajuste de la meta: -15 % para perder grasa, +10 % para ganar músculo y
+  +20 % para subir de peso (Iraki et al. 2019; Helms et al. 2014). La
+  proteína va en g/kg: 1,6 por defecto (Morton et al. 2018) y 2,2 en
+  déficit. La grasa es el 25 % de la energía (dentro del 20-35 % de la
+  EFSA), la fibra 25 g (ingesta adecuada de la EFSA) y los hidratos son el
+  resto. El resultado se guarda como una versión normal de los objetivos
+  (D-004) con `origin.kind = 'suggested'` y la meta y los g/kg anotados, y
+  se puede retocar a mano en el formulario de siempre. El suelo de energía
+  sigue aplicándose (`raisedToFloor` lo avisa) y el cálculo exige 18 años
+  como mínimo.
+- **Por qué**: una cifra de partida con fuente citada ayuda más que un
+  formulario en blanco, y guardarla como una versión más mantiene un único
+  camino para los objetivos. Anotar la meta en el origen permite reabrir el
+  panel con lo que se eligió.
+- **Alternativa descartada**: (a) Harris-Benedict, que sobreestima más en
+  población actual; (b) Katch-McArdle, que pide el porcentaje de grasa, un
+  dato que casi nadie conoce con fiabilidad; (c) guardar el plan aparte de
+  los objetivos, que habría creado dos fuentes de verdad.
+- **Consecuencias**: el panel calcula y guarda también `profile.body`. Al
+  probarlo en el navegador apareció un fallo previo: en un perfil nuevo,
+  `useGoalsQuery` devolvía `undefined` y TanStack Query lo trata como
+  error, así que la pantalla de objetivos no se podía abrir. Ahora la
+  caché guarda `null` y `select` lo devuelve como `undefined`.
+
+## D-061 Gimnasio: la sesión es un documento con copias de cada ejercicio; Dexie v3 y exportación v2
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada
+- **Contexto**: hacía falta registrar sesiones con ejercicios y series sin
+  romper las reglas de siempre: identificadores UUID, fechas locales e
+  instantáneas en vez de referencias.
+- **Decisión**: una `Workout` es un documento con sus `PerformedExercise` y
+  sus `WorkoutSet` dentro, guardado en la tabla `workouts` (versión 3 del
+  esquema de Dexie). Cada ejercicio realizado copia los datos del catálogo
+  que se necesitan (`ExerciseSnapshot`: nombre y músculos), igual que
+  `MealEntry` copia el alimento (D-003). La carga va en gramos (`Grams`),
+  la unidad canónica; kilos y libras solo existen en la presentación. El
+  formato de exportación pasa a la versión 2 con `workouts`, y la migración
+  `1 → 2` añade una lista vacía para que los archivos antiguos se sigan
+  importando.
+- **Por qué**: la sesión se lee y se escribe entera, nunca serie a serie
+  desde fuera, así que tres tablas relacionadas solo añadirían
+  transacciones y uniones. La copia hace que el historial no cambie si el
+  catálogo corrige un nombre o un músculo.
+- **Alternativa descartada**: (a) tablas separadas para sesiones,
+  ejercicios y series, descartada por lo anterior; (b) guardar solo el
+  `exerciseId` y leer los músculos del catálogo, que cambiaría el volumen
+  de semanas pasadas al actualizar el catálogo.
+- **Consecuencias**: las sesiones se direccionan por id, no por fecha,
+  porque un mismo día puede tener dos. El catálogo de 880 ejercicios
+  (free-exercise-db, dominio público, fijado a un commit) se genera con
+  `scripts/build-exercise-catalog.mjs`, con los nombres traducidos en
+  `scripts/exercise-catalog/names-es.json`, y se carga con un `import()`
+  dinámico: es un fragmento aparte de unos 25 KB en gzip que solo se
+  descarga al entrar en el gimnasio.
+
+## D-062 Volumen por músculo con series efectivas fraccionarias, frecuencia y objetivos editables
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada
+- **Contexto**: el seguimiento del gimnasio tenía que apoyarse en los
+  metaanálisis de hipertrofia más citados, no en números inventados.
+- **Decisión**: cuenta como serie efectiva una serie de trabajo a 4 RIR o
+  menos (Refalo et al. 2023; Robinson et al. 2024); si no se anota el RIR,
+  se da por efectiva. Cada serie suma 1 al músculo principal y 0,5 a cada
+  secundario (Pelland et al. 2024, preprint). Los objetivos por defecto son
+  10-20 series por músculo y semana (Schoenfeld et al. 2017; Baz-Valle et
+  al. 2022), al menos 2 días por semana (Schoenfeld et al. 2016) y 120 s de
+  descanso en el temporizador (Singer et al. 2024). Todos se pueden
+  cambiar y se guardan en `profile.training`. El tonelaje solo cuenta las
+  series de trabajo.
+- **Por qué**: son los resultados con más respaldo y caben en cuatro
+  números que la persona entiende. Hacerlos editables sigue la misma idea
+  que los objetivos de nutrición: la aplicación propone y la persona
+  decide. Las fuentes se muestran en la propia aplicación
+  (`EvidenceNotes`).
+- **Alternativa descartada**: (a) contar las series secundarias enteras o
+  ignorarlas, dos extremos que explican peor los datos; (b) usar el
+  tonelaje como meta principal, aunque el volumen en series predice mejor
+  la hipertrofia que el peso total movido; (c) un aviso rojo al pasar de 20
+  series. Por encima del rango se muestra en azul como "por encima del
+  rango estudiado", no como un error.
+- **Consecuencias**: las barras están hechas a mano, como el panel de
+  micronutrientes (D-050).
+
+## D-063 Marcas personales con 1RM de Epley y sugerencia por doble progresión
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada
+- **Contexto**: se pidió marcar pesos y marcas para poder progresar.
+- **Decisión**: `domain/training/records.ts` guarda cinco marcas por
+  ejercicio: carga máxima, 1RM estimado, mejor serie (carga × reps), mayor
+  tonelaje en una sesión y más repeticiones. El 1RM usa la fórmula de Epley
+  y solo con 12 repeticiones o menos (LeSuer et al. 1997: las fórmulas
+  pierden precisión por encima). Al registrar una serie, se marca si bate
+  alguna marca anterior. `progression.ts` sugiere la siguiente sesión por
+  doble progresión: si todas las series llegaron al máximo del rango de
+  repeticiones, sube la carga lo que permite el material (2,5 kg con barra,
+  2 kg con mancuernas…); si no, toca sumar repeticiones con la misma carga.
+- **Por qué**: la doble progresión es fácil de explicar y funciona con
+  cualquier rango de repeticiones. Las marcas se calculan a partir del
+  historial y no se guardan, así que nunca pueden quedar desfasadas al
+  borrar una serie.
+- **Alternativa descartada**: (a) Brzycki u otras fórmulas, con errores
+  parecidos y ninguna ventaja clara; (b) progresión por RPE automática, que
+  necesita más datos de los que la persona suele anotar; (c) guardar las
+  marcas en una tabla, con el riesgo de que no cuadren con el historial.
+- **Consecuencias**: no hay rachas, insignias ni recompensas. Una marca es
+  un dato del propio historial, igual que en el resto de la aplicación.
+
+## D-064 Animaciones: fotos de free-exercise-db en caché del service worker y figuras SVG propias
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada
+- **Contexto**: se pidió una pequeña animación tipo GIF de cada ejercicio,
+  y crearla cuando no existiera.
+- **Decisión**: `ExerciseMedia` alterna las dos fotos de free-exercise-db
+  (posición inicial y final) con un fundido CSS. Las fotos se sirven desde
+  jsDelivr, fijadas al mismo commit que el catálogo, y Workbox las guarda
+  con `CacheFirst` (300 entradas, un año), así que las que ya se han visto
+  funcionan sin conexión. Si no hay fotos o fallan al cargar, se muestra
+  una figura SVG propia, animada con SMIL y una cinemática inversa de dos
+  huesos (`animation/skeleton.ts`). Hay 40 animaciones: los básicos y los
+  7 ejercicios del catálogo que no tienen fotos. Con `prefers-reduced-motion`,
+  nada se mueve: se ven las dos posiciones a la vez.
+- **Por qué**: unas 1.750 imágenes dentro del paquete serían decenas de MB; con la
+  caché bajo demanda, cada persona solo descarga las que mira. Las figuras
+  SVG pesan unos cientos de bytes, no dependen de la red y cubren el hueco
+  de los ejercicios sin fotos.
+- **Alternativa descartada**: (a) GIF o vídeo de bancos comerciales, con
+  licencias que no permiten redistribuirlos; (b) meter las imágenes en el
+  precacheo del service worker, por el tamaño; (c) animar con JavaScript,
+  cuando SMIL funciona sin bucles de renderizado y se detiene solo.
+- **Consecuencias**: sin conexión, un ejercicio cuyas fotos no se hayan
+  visto antes se muestra con su figura SVG, si la tiene, o con una tarjeta
+  sin imagen. La aplicación nunca se rompe por eso.

@@ -18,12 +18,26 @@ export function RootLayout() {
           <Link to="/" className="text-xl font-semibold tracking-tight">
             NutriCal
           </Link>
-          <Link
-            to="/ajustes"
-            className="text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900"
-          >
-            Ajustes
-          </Link>
+          <nav aria-label="Secciones" className="flex items-center gap-4">
+            <Link
+              to="/"
+              className="text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900"
+            >
+              Diario
+            </Link>
+            <Link
+              to="/gimnasio"
+              className="text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900"
+            >
+              Gimnasio
+            </Link>
+            <Link
+              to="/ajustes"
+              className="text-sm font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900"
+            >
+              Ajustes
+            </Link>
+          </nav>
         </div>
       </header>
 

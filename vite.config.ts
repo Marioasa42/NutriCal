@@ -164,6 +164,27 @@ function pwaPlugin(): Plugin[] {
     registerType: 'autoUpdate',
     workbox: {
       navigateFallbackDenylist: [/^\/api\//],
+      /*
+       * Las fotos de los ejercicios (D-064) son la excepción razonada a
+       * "solo el app shell" de D-055: no son respuestas de una API que
+       * cambien, son archivos estáticos con la URL fijada a un commit, así
+       * que una copia en caché nunca puede quedarse obsoleta. `CacheFirst`
+       * sirve la copia guardada sin preguntar a la red, y el límite de
+       * entradas evita que la caché crezca sin fin (~300 fotos ≈ 12 MB).
+       * `statuses: [0, 200]` admite respuestas opacas por si el navegador
+       * pidiera la imagen sin CORS.
+       */
+      runtimeCaching: [
+        {
+          urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@/,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'exercise-images',
+            expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            cacheableResponse: { statuses: [0, 200] },
+          },
+        },
+      ],
     },
     manifest: {
       name: 'NutriCal',

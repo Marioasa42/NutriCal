@@ -1,3 +1,4 @@
+import type { BodyGoal } from '@/domain/goals/energy-plan';
 import type { GoalsId } from '@/domain/identity/ids';
 import type { Micronutrients } from '@/domain/nutrition/micronutrients';
 import type { Persisted } from '@/domain/persistence/persisted';
@@ -5,9 +6,21 @@ import type { Sex } from '@/domain/profile/profile';
 import type { LocalDate } from '@/domain/time/local-date';
 import { kilocalories, type Grams, type Kilocalories } from '@/domain/units/units';
 
-/** Cómo se fijó el objetivo: a mano o a partir de una fórmula, siempre editable. */
+/**
+ * Cómo se fijó el objetivo: a mano o a partir de una fórmula, siempre editable.
+ *
+ * La rama sugerida guarda también la meta y la proteína por kilo con las que
+ * se calculó. Son opcionales porque los archivos exportados antes de existir
+ * la meta (D-060) no las traen, y así siguen siendo válidos.
+ */
 export type GoalOrigin =
-  { readonly kind: 'manual' } | { readonly kind: 'suggested'; readonly formula: 'mifflin-st-jeor' };
+  | { readonly kind: 'manual' }
+  | {
+      readonly kind: 'suggested';
+      readonly formula: 'mifflin-st-jeor';
+      readonly bodyGoal?: BodyGoal;
+      readonly proteinPerKg?: number;
+    };
 
 /**
  * Objetivos diarios, versionados por fecha de entrada en vigor.

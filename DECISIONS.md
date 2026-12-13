@@ -2488,3 +2488,28 @@ nueva y la anterior pasa a estado `sustituida por D-XXX`.
 - **Consecuencias**: sin conexión, un ejercicio cuyas fotos no se hayan
   visto antes se muestra con su figura SVG, si la tiene, o con una tarjeta
   sin imagen. La aplicación nunca se rompe por eso.
+
+## D-065 El máximo de series semanales es un punto de partida, no un techo
+- **Fecha**: 2026-12-07
+- **Fase**: 5
+- **Estado**: aceptada (matiza D-062)
+- **Contexto**: la nota de evidencia decía «rendimientos decrecientes a
+  partir de ~20» y las barras por encima del máximo se etiquetaban «por
+  encima del rango estudiado». Revisándolo con un entrenamiento real de
+  28 series semanales de hombro: Pelland et al. (2024), el metaanálisis más
+  amplio, no encuentra techo en el rango estudiado, y Schoenfeld et al.
+  (2019) obtuvo más hipertrofia con más de 30 series semanales. «Rango
+  estudiado» era además falso: los estudios pasan de 20.
+- **Decisión**: el valor por defecto sigue siendo 10-20 series, pero la
+  nota dice que más series siguen sumando con rendimientos decrecientes y
+  que hay pocos datos por encima de ~30. La etiqueta pasa a «por encima de
+  tu rango», y la ayuda del campo del máximo dice que se puede subir.
+- **Por qué**: el texto debe decir lo que dice la evidencia, no algo más
+  conservador presentado como si fuera la evidencia. El 20 se mantiene
+  porque es un objetivo razonable para empezar y porque el gráfico necesita
+  una banda.
+- **Alternativa descartada**: subir el máximo por defecto a 30. Haría que
+  alguien que empieza viera como normal un volumen alto que no necesita, y
+  los datos en ese tramo son escasos.
+- **Consecuencias**: ninguna en datos ni en cálculos. Solo cambian textos
+  y una etiqueta.

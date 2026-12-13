@@ -26,9 +26,13 @@ export interface TrainingTargets {
  *   más hipertrofia con 10 o más series que con menos. Baz-Valle et al.
  *   (2022), "A Systematic Review of The Effects of Different Resistance
  *   Training Volumes on Muscle Hypertrophy", J Hum Kinet 81:199-210, sitúan
- *   el rango útil en 12-20 y no ven ventaja clara por encima de 20. Pelland
- *   et al. (2024, preprint) describen rendimientos decrecientes a medida que
- *   sube el volumen.
+ *   el rango útil en 12-20 y no ven ventaja clara por encima de 20. Pero
+ *   Pelland et al. (2024, preprint), el metaanálisis más amplio, no
+ *   encuentran techo en el rango estudiado: más volumen sigue dando más
+ *   hipertrofia, solo que cada serie extra aporta menos. Schoenfeld et al.
+ *   (2019), Med Sci Sports Exerc 51(1):94-103, apuntan en la misma
+ *   dirección con más de 30 series semanales. Por eso el 20 es un punto de
+ *   partida para el gráfico, no un límite (D-065).
  * - 2 días por semana por músculo. Schoenfeld, Ogborn y Krieger (2016),
  *   "Effects of Resistance Training Frequency on Measures of Muscle
  *   Hypertrophy", Sports Med 46(11):1689-1697: entrenar cada músculo al

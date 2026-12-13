@@ -7,9 +7,9 @@ const NOTES: readonly { topic: string; claim: string; source: string }[] = [
   {
     topic: 'Volumen semanal',
     claim:
-      'Más hipertrofia con 10 o más series efectivas por músculo y semana, con rendimientos decrecientes a partir de ~20.',
+      'Más hipertrofia con 10 o más series efectivas por músculo y semana. No se ha encontrado un techo claro en el rango estudiado: más series siguen sumando, aunque cada una aporta un poco menos y hay pocos datos por encima de ~30.',
     source:
-      'Schoenfeld, Ogborn y Krieger (2017), J Sports Sci; Baz-Valle et al. (2022), J Hum Kinet; Pelland et al. (2024), SportRxiv.',
+      'Schoenfeld, Ogborn y Krieger (2017), J Sports Sci; Baz-Valle et al. (2022), J Hum Kinet; Schoenfeld et al. (2019), Med Sci Sports Exerc; Pelland et al. (2024), SportRxiv.',
   },
   {
     topic: 'Series indirectas',

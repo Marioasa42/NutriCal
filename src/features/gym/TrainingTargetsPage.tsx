@@ -97,7 +97,11 @@ export function TrainingTargetsPage() {
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {field('weeklySetsMin', 'Series semanales mínimas por músculo', 'Por defecto 10.')}
-          {field('weeklySetsMax', 'Series semanales máximas por músculo', 'Por defecto 20.')}
+          {field(
+            'weeklySetsMax',
+            'Series semanales máximas por músculo',
+            'Por defecto 20. No es un techo: si recuperas bien, puedes subirlo.',
+          )}
           {field('weeklyFrequencyMin', 'Días por semana por músculo', 'Por defecto 2.')}
           {field(
             'restSeconds',

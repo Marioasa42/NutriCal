@@ -129,7 +129,7 @@ const STATUS_STYLES: Record<VolumeStatus, { bar: string; text: string; label: st
   none: { bar: 'bg-slate-300', text: 'text-slate-400', label: 'Sin series' },
   below: { bar: 'bg-amber-500', text: 'text-amber-800', label: 'Por debajo del rango' },
   within: { bar: 'bg-emerald-600', text: 'text-emerald-800', label: 'En rango' },
-  above: { bar: 'bg-sky-600', text: 'text-sky-800', label: 'Por encima del rango estudiado' },
+  above: { bar: 'bg-sky-600', text: 'text-sky-800', label: 'Por encima de tu rango' },
 };
 
 /**
